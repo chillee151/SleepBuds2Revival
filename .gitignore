@@ -1,0 +1,45 @@
+# APK and decompiled source (copyrighted)
+*.apk
+decompiled/
+
+# Debug reports (contain personal device addresses)
+debug reports/
+
+# Personal device config
+.sleepbuds_address
+.sleepbuds_addresses
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# pip install artifacts
+=*
+
+# Claude project data
+.claude/
+
+# Misc
+*.log
+*.tmp

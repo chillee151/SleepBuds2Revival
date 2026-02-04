@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bose Sleepbuds II</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg: #0f1523;
+    --bg-card: #1a2035;
+    --bg-card-hover: #222b45;
+    --bg-active: #1e3a5f;
+    --border: #2a3555;
+    --text: #e0e6f0;
+    --text-dim: #7a8aaa;
+    --accent: #5b8def;
+    --accent-glow: rgba(91, 141, 239, 0.3);
+    --success: #4ade80;
+    --error: #f87171;
+    --warning: #fbbf24;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #111827 0%, #1a2035 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.bud-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.bud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--error);
+    transition: background 0.3s;
+}
+
+.bud-dot.connected { background: var(--success); }
+
+.scan-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.scan-btn:hover { border-color: var(--accent); color: var(--text); }
+.scan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Main layout */
+.main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px 100px;
+}
+
+/* Section headers */
+.section-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    padding-left: 2px;
+}
+
+/* Sound grid */
+.sound-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 32px;
+}
+
+.sound-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    user-select: none;
+    position: relative;
+}
+
+.sound-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.sound-card.active {
+    background: var(--bg-active);
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.sound-card.active::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.sound-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.sound-id {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+}
+
+.sound-card.unavailable {
+    opacity: 0.35;
+}
+
+.sound-card.unavailable:hover {
+    transform: none;
+    border-color: var(--border);
+    background: var(--bg-card);
+}
+
+.sound-card .not-loaded {
+    font-size: 10px;
+    color: var(--error);
+    margin-top: 2px;
+}
+
+/* Controls bar */
+.controls {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.volume-group {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.volume-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    min-width: 40px;
+}
+
+.volume-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+}
+
+.volume-value {
+    font-size: 13px;
+    color: var(--text-dim);
+    min-width: 24px;
+    text-align: right;
+}
+
+.timer-group {
+    display: flex;
+    gap: 6px;
+}
+
+.timer-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.timer-btn:hover { border-color: var(--accent); color: var(--text); }
+.timer-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.stop-btn {
+    background: transparent;
+    border: 1px solid var(--error);
+    color: var(--error);
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.stop-btn:hover { background: var(--error); color: #fff; }
+.stop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Phone-free toggle */
+.toggle-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+}
+
+.toggle-info h3 { font-size: 15px; font-weight: 500; }
+.toggle-info p { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+.toggle-switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+.toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+
+.toggle-switch input:checked + .toggle-track {
+    background: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-track::after {
+    transform: translateX(22px);
+}
+
+/* Alarm section */
+.alarm-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.alarm-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field label {
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+.field input, .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.field input:focus, .field select:focus { border-color: var(--accent); }
+
+.field input[type="time"] { width: 160px; }
+.field input[type="number"] { width: 80px; }
+.field select { min-width: 140px; }
+
+.alarm-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.15); }
+.btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+.btn-secondary:hover { border-color: var(--text-dim); color: var(--text); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Status footer */
+.status-footer {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.bud-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.battery-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.battery-bar {
+    width: 24px;
+    height: 12px;
+    border: 1.5px solid var(--text-dim);
+    border-radius: 2px;
+    position: relative;
+    display: inline-block;
+}
+
+.battery-bar::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 2px;
+    width: 2px;
+    height: 6px;
+    background: var(--text-dim);
+    border-radius: 0 1px 1px 0;
+}
+
+.battery-fill {
+    height: 100%;
+    border-radius: 1px;
+    background: var(--success);
+    transition: width 0.5s;
+}
+
+.battery-fill.low { background: var(--warning); }
+.battery-fill.critical { background: var(--error); }
+
+.bud-name { font-size: 13px; color: var(--text-dim); }
+.battery-pct { font-size: 13px; font-weight: 500; }
+
+/* Toast notifications */
+.toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    max-width: 340px;
+    animation: slideIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toast.error { border-color: var(--error); }
+.toast.success { border-color: var(--success); }
+
+.toast-icon { font-size: 16px; flex-shrink: 0; }
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Loading overlay */
+.loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 21, 35, 0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+
+.loading.active { display: flex; }
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 600px) {
+    .main { padding: 16px 12px 100px; }
+    .sound-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+    .sound-card { padding: 12px 10px; }
+    .controls-row { gap: 10px; }
+    .alarm-row { flex-direction: column; align-items: stretch; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <h1>Bose Sleepbuds II</h1>
+    <div class="header-status">
+        <div class="bud-indicator" id="left-indicator">
+            <span class="bud-dot" id="left-dot"></span>
+            <span>L</span>
+        </div>
+        <div class="bud-indicator" id="right-indicator">
+            <span class="bud-dot" id="right-dot"></span>
+            <span>R</span>
+        </div>
+        <button class="scan-btn" onclick="doScan()" id="scan-btn">Scan</button>
+    </div>
+</header>
+
+<div class="loading" id="loading"><div class="spinner"></div></div>
+
+<main class="main">
+    <!-- Sleep Sounds -->
+    <div class="section-title">Sleep Sounds</div>
+    <div class="sound-grid" id="sleep-grid"></div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <div class="controls-row">
+            <div class="volume-group">
+                <span class="volume-label">Vol</span>
+                <input type="range" class="volume-slider" id="volume-slider"
+                       min="0" max="100" value="20">
+                <span class="volume-value" id="volume-value">20</span>
+            </div>
+            <div class="timer-group">
+                <button class="timer-btn" data-secs="0" onclick="setTimer(this)">Off</button>
+                <button class="timer-btn" data-secs="1800" onclick="setTimer(this)">30m</button>
+                <button class="timer-btn" data-secs="3600" onclick="setTimer(this)">1h</button>
+                <button class="timer-btn" data-secs="7200" onclick="setTimer(this)">2h</button>
+                <button class="timer-btn" data-secs="28800" onclick="setTimer(this)">All Night</button>
+            </div>
+            <button class="stop-btn" onclick="doStop()" id="stop-btn">Stop</button>
+        </div>
+    </div>
+
+    <!-- Phone-Free -->
+    <div class="toggle-section">
+        <div class="toggle-info">
+            <h3>Phone-Free Mode</h3>
+            <p>Buds continue playing after disconnecting from this computer</p>
+        </div>
+        <label class="toggle-switch">
+            <input type="checkbox" id="phone-free-toggle" onchange="togglePhoneFree(this)">
+            <span class="toggle-track"></span>
+        </label>
+    </div>
+
+    <!-- Alarm -->
+    <div class="section-title">Alarm</div>
+    <div class="alarm-section">
+        <div class="alarm-row">
+            <div class="field">
+                <label>Time</label>
+                <input type="time" id="alarm-time" value="07:00">
+            </div>
+            <div class="field">
+                <label>Sound</label>
+                <select id="alarm-sound"></select>
+            </div>
+            <div class="field">
+                <label>Volume</label>
+                <input type="number" id="alarm-volume" value="30" min="0" max="100">
+            </div>
+            <div class="field">
+                <label>Duration (s)</label>
+                <input type="number" id="alarm-duration" value="300" min="30" max="3600">
+            </div>
+            <div class="alarm-actions">
+                <button class="btn btn-primary" onclick="setAlarm()">Set Alarm</button>
+                <button class="btn btn-secondary" onclick="cancelAlarm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm Sounds -->
+    <div class="section-title">Alarm Sounds (preview)</div>
+    <div class="sound-grid" id="alarm-grid"></div>
+
+    <!-- Battery Status -->
+    <div class="section-title">Battery</div>
+    <div class="status-footer" id="battery-footer">
+        <div class="bud-status">
+            <span class="bud-name">Waiting for status...</span>
+        </div>
+    </div>
+</main>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// State
+let currentSounds = { sleep_sounds: [], alarm_sounds: [] };
+let loadedFileIds = new Set();  // file IDs actually on the buds
+let activeSoundId = null;
+let activeTimerSecs = 0;
+let statusInterval = null;
+let volumeDebounce = null;
+let soundsLoadedFromStatus = false;  // have we gotten loaded info yet?
+
+// Volume helpers: slider is 0-100, firmware accepts 0-100 directly
+function sliderToBle(v) { return Math.min(100, Math.max(0, Math.round(v))); }
+function bleToSlider(v) { return Math.min(100, Math.max(0, Math.round(v))); }
+
+// ========== API helpers ==========
+
+async function api(path, opts = {}) {
+    const resp = await fetch('/api/' + path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+    });
+    return resp.json();
+}
+
+function showLoading(show) {
+    document.getElementById('loading').classList.toggle('active', show);
+}
+
+function toast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    const icons = { success: '\u2713', error: '\u2717', info: '\u2139' };
+    el.innerHTML = '<span class="toast-icon">' + (icons[type] || icons.info) + '</span>' +
+                   '<span>' + msg + '</span>';
+    container.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 4000);
+}
+
+// ========== Sound catalog ==========
+
+async function loadSounds() {
+    const data = await api('sounds');
+    if (!data.success) return;
+    currentSounds = data;
+    if (data.loaded_file_ids) {
+        loadedFileIds = new Set(data.loaded_file_ids);
+    }
+    renderSoundGrid('sleep-grid', data.sleep_sounds);
+    renderSoundGrid('alarm-grid', data.alarm_sounds);
+    populateAlarmSelector(data.alarm_sounds);
+}
+
+function populateAlarmSelector(alarmSounds) {
+    const sel = document.getElementById('alarm-sound');
+    sel.innerHTML = '';
+    alarmSounds.forEach(s => {
+        if (!isSoundLoaded(s)) return;
+        const opt = document.createElement('option');
+        opt.value = getPlayableFileId(s);
+        opt.textContent = s.name;
+        sel.appendChild(opt);
+    });
+}
+
+function isSoundLoaded(sound) {
+    // If we haven't gotten loaded info yet, assume available
+    if (loadedFileIds.size === 0) return true;
+    // Check if any of this sound's variant file_ids are on the buds
+    if (sound.fid_kingsley && loadedFileIds.has(sound.fid_kingsley)) return true;
+    if (sound.fid_drowsy && loadedFileIds.has(sound.fid_drowsy)) return true;
+    if (loadedFileIds.has(sound.file_id)) return true;
+    return false;
+}
+
+function getPlayableFileId(sound) {
+    // Return the file_id that's actually on the buds
+    if (loadedFileIds.size === 0) return sound.file_id;
+    if (sound.fid_kingsley && loadedFileIds.has(sound.fid_kingsley)) return sound.fid_kingsley;
+    if (sound.fid_drowsy && loadedFileIds.has(sound.fid_drowsy)) return sound.fid_drowsy;
+    return sound.file_id;
+}
+
+function renderSoundGrid(containerId, sounds) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = '';
+    sounds.forEach(s => {
+        const loaded = isSoundLoaded(s);
+        const card = document.createElement('div');
+        card.className = 'sound-card' + (loaded ? '' : ' unavailable');
+        card.dataset.trackId = s.track_id;
+        card.dataset.fileId = s.file_id;
+        if (s.fid_kingsley) card.dataset.fidKingsley = s.fid_kingsley;
+        if (s.fid_drowsy) card.dataset.fidDrowsy = s.fid_drowsy;
+        let html = '<div class="sound-name">' + s.name + '</div>';
+        if (!loaded) {
+            html += '<div class="not-loaded">not loaded</div>';
+        }
+        card.innerHTML = html;
+        card.onclick = () => {
+            if (!loaded) {
+                toast(s.name + ' is not loaded on your buds', 'error');
+                return;
+            }
+            // Send file_id directly (>= 1000, passes through resolution)
+            playSound(getPlayableFileId(s), s.name);
+        };
+        grid.appendChild(card);
+    });
+}
+
+function highlightActive(fileId) {
+    document.querySelectorAll('.sound-card').forEach(card => {
+        const fid = parseInt(card.dataset.fileId);
+        const fidK = parseInt(card.dataset.fidKingsley) || 0;
+        const fidD = parseInt(card.dataset.fidDrowsy) || 0;
+        const tid = parseInt(card.dataset.trackId);
+        const match = (fid === fileId || fidK === fileId || fidD === fileId || tid === fileId);
+        card.classList.toggle('active', match);
+    });
+}
+
+// ========== Actions ==========
+
+async function playSound(soundId, soundName) {
+    showLoading(true);
+    const vol = sliderToBle(parseInt(document.getElementById('volume-slider').value));
+    const phoneFree = document.getElementById('phone-free-toggle').checked;
+    try {
+        const data = await api('play', {
+            method: 'POST',
+            body: JSON.stringify({
+                sound_id: soundId,
+                volume: vol,
+                sleep_timer: activeTimerSecs,
+                phone_free: phoneFree,
+            }),
+        });
+        if (data.success) {
+            activeSoundId = soundId;
+            highlightActive(soundId);
+            toast('Playing' + (soundName ? ' ' + soundName : ''), 'success');
+        } else {
+            toast(data.error || 'Play failed', 'error');
+        }
+    } catch (e) {
+        toast('Connection error', 'error');
+    }
+    showLoading(false);
+}
+
+async function doStop() {
+    showLoading(true);
+    try {
+        const data = await api('stop', { method: 'POST' });
+        if (data.success) {
+            activeSoundId = null;
+            highlightActive(-1);
+            toast('Stopped', 'success');
+        } else {
+            toast(data.error || 'Stop failed', 'error');
+        }
+    } catch (e) {
+        toast('Connection error', 'error');
+    }
+    showLoading(false);
+}
+
+async function sendVolume(sliderLevel) {
+    try {
+        const data = await api('volume', {
+            method: 'POST',
+            body: JSON.stringify({ level: sliderToBle(sliderLevel) }),
+        });
+        if (!data.success) toast(data.error || 'Volume failed', 'error');
+    } catch (e) {
+        // Silently fail volume adjustments to avoid toast spam
+    }
+}
+
+function setTimer(btn) {
+    document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTimerSecs = parseInt(btn.dataset.secs);
+}
+
+async function togglePhoneFree(checkbox) {
+    showLoading(true);
+    try {
+        const data = await api('phone-free', {
+            method: 'POST',
+            body: JSON.stringify({ enabled: checkbox.checked }),
+        });
+        if (data.success) {
+            toast('Phone-free ' + (checkbox.checked ? 'enabled' : 'disabled'), 'success');
+        } else {
+            checkbox.checked = !checkbox.checked;
+            toast(data.error || 'Failed', 'error');
+        }
+    } catch (e) {
+        checkbox.checked = !checkbox.checked;
+        toast('Connection error', 'error');
+    }
+    showLoading(false);
+}
+
+async function setAlarm() {
+    const time = document.getElementById('alarm-time').value;
+    const sound = document.getElementById('alarm-sound').value;
+    const volume = document.getElementById('alarm-volume').value;
+    const duration = document.getElementById('alarm-duration').value;
+    if (!time) { toast('Set alarm time', 'error'); return; }
+    showLoading(true);
+    try {
+        const data = await api('alarm', {
+            method: 'POST',
+            body: JSON.stringify({
+                time: time,
+                sound: parseInt(sound),
+                volume: sliderToBle(parseInt(volume)),
+                duration: parseInt(duration),
+                fade_in: 30,
+                fade_out: 0,
+            }),
+        });
+        if (data.success) {
+            const mins = Math.round(data.seconds_from_now / 60);
+            toast('Alarm set (' + mins + ' min from now)', 'success');
+        } else {
+            toast(data.error || 'Alarm failed', 'error');
+        }
+    } catch (e) {
+        toast('Connection error', 'error');
+    }
+    showLoading(false);
+}
+
+async function cancelAlarm() {
+    showLoading(true);
+    try {
+        const data = await api('alarm', { method: 'DELETE' });
+        if (data.success) {
+            toast('Alarm cancelled', 'success');
+        } else {
+            toast(data.error || 'Cancel failed', 'error');
+        }
+    } catch (e) {
+        toast('Connection error', 'error');
+    }
+    showLoading(false);
+}
+
+async function doScan() {
+    const btn = document.getElementById('scan-btn');
+    btn.disabled = true;
+    btn.textContent = 'Scanning...';
+    try {
+        const data = await api('scan', { method: 'POST' });
+        if (data.success) {
+            toast('Found ' + data.devices.length + ' device(s), saved ' + data.saved, 'success');
+        } else {
+            toast(data.error || 'Scan failed', 'error');
+        }
+    } catch (e) {
+        toast('Scan error', 'error');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Scan';
+}
+
+// ========== Status polling ==========
+
+async function pollStatus() {
+    try {
+        const data = await api('status');
+        if (!data.success) return;
+        const buds = data.buds || [];
+        updateIndicators(buds);
+        updateBattery(buds);
+        updatePlaybackState(buds);
+        // Update loaded file IDs and re-render grids once
+        if (data.loaded_file_ids && data.loaded_file_ids.length > 0) {
+            const newSet = new Set(data.loaded_file_ids);
+            if (!soundsLoadedFromStatus || newSet.size !== loadedFileIds.size) {
+                loadedFileIds = newSet;
+                soundsLoadedFromStatus = true;
+                // Re-render grids with loaded info + re-fetch catalog with correct variant
+                const soundData = await api('sounds');
+                if (soundData.success) {
+                    currentSounds = soundData;
+                    renderSoundGrid('sleep-grid', soundData.sleep_sounds);
+                    renderSoundGrid('alarm-grid', soundData.alarm_sounds);
+                    populateAlarmSelector(soundData.alarm_sounds);
+                }
+            }
+        }
+    } catch (e) {
+        // Silently ignore polling errors
+    }
+}
+
+function updateIndicators(buds) {
+    const leftDot = document.getElementById('left-dot');
+    const rightDot = document.getElementById('right-dot');
+    const left = buds.find(b => b.name && b.name.toLowerCase().includes('left'));
+    const right = buds.find(b => b.name && b.name.toLowerCase().includes('right'));
+    leftDot.classList.toggle('connected', !!(left && left.connected));
+    rightDot.classList.toggle('connected', !!(right && right.connected));
+}
+
+function updateBattery(buds) {
+    const footer = document.getElementById('battery-footer');
+    if (!buds.length) {
+        footer.innerHTML = '<div class="bud-status"><span class="bud-name">No buds connected</span></div>';
+        return;
+    }
+    footer.innerHTML = buds.map(b => {
+        if (!b.connected) {
+            return '<div class="bud-status">' +
+                   '<span class="bud-name">' + b.name + '</span>' +
+                   '<span style="color:var(--error)">Disconnected</span></div>';
+        }
+        const pct = b.battery >= 0 ? b.battery : 0;
+        const cls = pct <= 10 ? 'critical' : pct <= 25 ? 'low' : '';
+        return '<div class="bud-status">' +
+               '<span class="bud-name">' + b.name + '</span>' +
+               '<span class="battery-icon">' +
+               '<span class="battery-bar"><span class="battery-fill ' + cls + '" style="width:' + pct + '%"></span></span>' +
+               '</span>' +
+               '<span class="battery-pct">' + (b.battery >= 0 ? b.battery + '%' : '--') + '</span>' +
+               '</div>';
+    }).join('');
+}
+
+function updatePlaybackState(buds) {
+    // Use first connected bud's state as reference
+    const bud = buds.find(b => b.connected);
+    if (!bud) return;
+
+    // Update phone-free toggle (without triggering onchange)
+    const pfToggle = document.getElementById('phone-free-toggle');
+    if (document.activeElement !== pfToggle) {
+        pfToggle.checked = !!bud.phone_free;
+    }
+
+    // Update active sound highlight
+    if (bud.is_playing && bud.track_id !== 65440) {
+        activeSoundId = bud.track_id;
+        highlightActive(bud.track_id);
+    } else if (!bud.is_playing) {
+        activeSoundId = null;
+        highlightActive(-1);
+    }
+
+    // Update volume slider if user isn't dragging it (BLE 0-100 maps 1:1 to slider)
+    const slider = document.getElementById('volume-slider');
+    if (document.activeElement !== slider && bud.is_playing) {
+        const sliderVal = bleToSlider(bud.volume);
+        slider.value = sliderVal;
+        document.getElementById('volume-value').textContent = sliderVal;
+    }
+}
+
+// ========== Init ==========
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Volume slider
+    const slider = document.getElementById('volume-slider');
+    slider.addEventListener('input', () => {
+        document.getElementById('volume-value').textContent = slider.value;
+    });
+    slider.addEventListener('change', () => {
+        clearTimeout(volumeDebounce);
+        volumeDebounce = setTimeout(() => sendVolume(parseInt(slider.value)), 200);
+    });
+
+    // Default timer to "Off"
+    document.querySelector('.timer-btn[data-secs="0"]').classList.add('active');
+
+    // Load sounds and start polling
+    loadSounds();
+    pollStatus();
+    statusInterval = setInterval(pollStatus, 5000);
+});
+</script>
+</body>
+</html>
