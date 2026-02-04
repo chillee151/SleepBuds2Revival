@@ -26,7 +26,7 @@ Kingsley.
 |--------------------|--------|------------|-------|
 | Manufacturer Name  | 0x2A29 | read       | "Bose Corporation" |
 | Firmware Revision  | 0x2A26 | read       | e.g. "11.9.0" |
-| Serial Number      | 0x2A25 | read       | e.g. "082613M10771098AE-Kde" |
+| Serial Number      | 0x2A25 | read       | Suffix `-Kde` indicates Kingsley variant |
 
 ### Audio Service (fdc34961-888e-4a93-abf1-b3490d8b231b)
 
@@ -374,7 +374,7 @@ File
     used, both buds accept Audio Data writes identically. See item 2.
 
 12. **macOS CoreBluetooth UUID format**: On macOS, BLE device addresses are
-    represented as UUIDs (e.g., `0E627C77-ABBF-16D4-1BF2-1E8E17018966`), not
+    represented as UUIDs (e.g., `XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX`), not
     MAC addresses. These UUIDs can be ephemeral and may change. A fresh scan
     may be needed if a saved address stops working.
 
@@ -638,28 +638,9 @@ python3 cli.py play 35 --volume 50 --both
 
 ---
 
-## Device Addresses (Our Hardware)
+## Hardware Notes
 
-| Bud   | Role      | macOS UUID |
-|-------|-----------|------------|
-| Left  | Primary   | `0E627C77-ABBF-16D4-1BF2-1E8E17018966` |
-| Right | Secondary | `778BECF3-C23E-2EA3-5B06-3032A4066FC0` |
-
-Firmware: 11.9.0 / Kingsley variant / Serial suffix: `-Kde`
-
----
-
-## APK Source Classes (for further reference)
-
-| Class | Package | Purpose |
-|-------|---------|---------|
-| PlaybackState | com.bose.bosesleep.audio.playbackstate | 12-byte audio frame builder |
-| PlaybackController | com.bose.bosesleep.audio.playbackstate | Writes audio to characteristic |
-| BudAudioCharacteristic | com.bose.corporation.bosesleep.ble.characteristic.audio | V1 8-byte format |
-| BudAudioCharacteristicV2 | com.bose.corporation.bosesleep.ble.characteristic.audio | V2 12-byte format |
-| SyncCommand | com.bose.bosesleep.audio.sync | Sync characteristic operations |
-| HypnoInterfaceV5Impl | com.bose.corporation.bosesleep.ble.manager | V5 firmware interface |
-| HypnoInterfaceV9Impl | com.bose.corporation.bosesleep.ble.manager | V9 firmware interface |
-| DefaultBudAudioDistiller | com.bose.corporation.bosesleep.audio.distiller | Audio write orchestration |
-| HypnoBleManager | com.bose.corporation.bosesleep.ble.manager | BLE write operations |
-| DrowsyUUIDs | com.bose.corporation.bosesleep.util | UUID constant definitions |
+- Tested on firmware 11.9.0 / Kingsley variant
+- macOS CoreBluetooth represents device addresses as ephemeral UUIDs, not
+  MAC addresses. A fresh scan may be needed if a saved address stops working.
+- Left bud is the primary; Right bud is the secondary.
