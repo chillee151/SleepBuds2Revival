@@ -121,19 +121,67 @@ def _detect_variant(file_ids: list[int]) -> str:
     return "unknown"
 
 
-async def scan_for_sleepbuds(timeout: float = 10.0) -> list[BLEDevice]:
-    """Scan for Bose Sleepbuds devices."""
+BOSE_MANUFACTURER_ID = 0x009E
+_NAME_HINTS = ("bose", "sleepbud", "drowsy")
+
+
+class SleepbudsDevice(BLEDevice):
+    """A discovered bud plus the advertisement fields the CLI and web UI need."""
+
+    def __init__(self, device: BLEDevice, side: Optional[str], rssi: Optional[int]):
+        super().__init__(device.address, device.name, device.details)
+        self.side = side  # "left", "right", or None if unknown
+        self.rssi = rssi
+
+    @property
+    def label(self) -> str:
+        """Name used as the key in the saved address file; includes the side
+        so left/right ordering works even when the buds have custom names."""
+        name = self.name or self.address
+        return f"{name} ({self.side})" if self.side else name
+
+
+def _detect_side(name: Optional[str], manufacturer_data: dict) -> Optional[str]:
+    """Bose manufacturer data byte 2 is 0x01 on the left bud, 0x00 on the right."""
+    data = manufacturer_data.get(BOSE_MANUFACTURER_ID)
+    if data and len(data) >= 3 and data[2] in (0, 1):
+        return "left" if data[2] == 1 else "right"
+    if name:
+        lower = name.lower()
+        if "left" in lower or lower.endswith(" l"):
+            return "left"
+        if "right" in lower or lower.endswith(" r"):
+            return "right"
+    return None
+
+
+async def scan_for_sleepbuds(timeout: float = 10.0) -> list[SleepbudsDevice]:
+    """Scan for Bose Sleepbuds devices (left bud first).
+
+    Matches on the Bose FE21 service UUID or Bose manufacturer ID, so buds
+    that were renamed in the Bose app are still found.
+    """
     logger.info("Scanning for Bose Sleepbuds (%.1fs)...", timeout)
 
     found = []
-    devices = await BleakScanner.discover(timeout=timeout)
+    results = await BleakScanner.discover(timeout=timeout, return_adv=True)
+    fe21 = str(Service.DROWSY).lower()
 
-    for device in devices:
-        if device.name:
-            name_lower = device.name.lower()
-            if "bose" in name_lower or "sleepbud" in name_lower or "drowsy" in name_lower:
-                logger.info("Found: %s [%s]", device.name, device.address)
-                found.append(device)
+    for device, adv in results.values():
+        name_lower = (device.name or "").lower()
+        is_bud = (
+            fe21 in [u.lower() for u in adv.service_uuids]
+            or BOSE_MANUFACTURER_ID in adv.manufacturer_data
+            or any(h in name_lower for h in _NAME_HINTS)
+        )
+        if not is_bud:
+            continue
+        side = _detect_side(device.name, adv.manufacturer_data)
+        bud = SleepbudsDevice(device, side, adv.rssi)
+        logger.info("Found: %s [%s]", bud.label, bud.address)
+        found.append(bud)
+
+    found.sort(key=lambda d: {"left": 0, "right": 1}.get(d.side, 2))
 
     if not found:
         logger.warning("No Sleepbuds found. Make sure they are out of the case and discoverable.")

@@ -479,12 +479,11 @@ async def _scan_for_buds(timeout: float = 10.0) -> list[dict]:
     all_addrs = {}
     for d in devices:
         results.append({
-            "name": d.name or "Unknown",
+            "name": d.label,
             "address": d.address,
-            "rssi": getattr(d, "rssi", None),
+            "rssi": d.rssi,
         })
-        if d.name:
-            all_addrs[d.name] = d.address
+        all_addrs[d.label] = d.address
     if all_addrs:
         _save_addresses(all_addrs)
         if devices:

@@ -82,7 +82,7 @@ async def cmd_scan(args):
 
     print(f"\nFound {len(devices)} device(s):\n")
     for i, d in enumerate(devices):
-        print(f"  [{i+1}] {d.name or 'Unknown'}")
+        print(f"  [{i+1}] {d.label}")
         print(f"      Address: {d.address}")
         rssi = getattr(d, "rssi", None)
         if rssi is not None:
@@ -96,8 +96,7 @@ async def cmd_scan(args):
     # Save all bud addresses by name for --both support
     all_addrs = {}
     for d in devices:
-        if d.name:
-            all_addrs[d.name] = d.address
+        all_addrs[d.label] = d.address
     if all_addrs:
         _save_addresses(all_addrs)
         if len(all_addrs) > 1:
